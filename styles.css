@@ -6,3 +6,5 @@ dialog {
   width: 500px;
   height: 500px;
 }
+
+th { white-space: pre-wrap; }

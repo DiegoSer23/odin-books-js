@@ -4,6 +4,7 @@ const modal = document.getElementById('formModal');
 const newBookBtn = document.getElementById('form-book-act');
 const formBook = document.getElementById('book-form');
 const refreshBtn = document.getElementById('refresh-books');
+const bookTable = document.getElementById('book-display');
 
 formBook.addEventListener('submit', function(event) {
     event.preventDefault();
@@ -33,6 +34,10 @@ function Book(title, author, pages, genre, isRead) {
     this.isRead = isRead;
 }
 
+Book.prototype.readBook = function() {
+    this.isRead = true;
+}
+
 function addBooktoLibrary(title, author, pages, genre) {
     const newBook = new Book(title, author, pages, genre, false);
     myLibrary.push(newBook);
@@ -40,7 +45,7 @@ function addBooktoLibrary(title, author, pages, genre) {
 }
 
 function displayBooks() {
-    const table = document.createElement("table");
+    bookTable.innerHTML = '';
 
     const header = document.createElement("tr");
     myLibrary.forEach(book => {
@@ -48,17 +53,30 @@ function displayBooks() {
         cell.textContent = book.title;
         header.appendChild(cell);
     });
-    table.appendChild(header);
+    bookTable.appendChild(header);
 
     const bookRow = document.createElement("tr");
     myLibrary.forEach(book => {
         const cellBook = document.createElement("th");
-        cellBook.textContent = `Author: ${book.author}
-        Pages: ${book.pages}
-        Genre: ${book.genre}
-        Read: ${book.isRead}`
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.id = book.id;
+        deleteBtn.addEventListener('click', (event) => {
+            const index = myLibrary.findIndex(book => book.id === event.target.id);
+            if (index > -1) {
+                myLibrary.splice(index, 1);
+            }
+        })
+        const readBtn = document.createElement("button");
+        readBtn.textContent = 'Read';
+        readBtn.addEventListener('click', (event) => {
+            const index2 = myLibrary.findIndex(book => book.id === book.id);
+            myLibrary[index2].readBook();
+        })
+        cellBook.innerHTML = `Author: ${book.author}<br>Pages: ${book.pages}<br>Genre: ${book.genre}<br>Read: ${book.isRead}`
+        cellBook.appendChild(deleteBtn);
+        cellBook.appendChild(readBtn);
         bookRow.appendChild(cellBook);
     })
-    table.appendChild(bookRow);
-    document.body.appendChild(table);
+    bookTable.appendChild(bookRow);
 }
